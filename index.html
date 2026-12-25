@@ -3,36 +3,79 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UZBEKISTAN LIFE 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UZBEKISTAN OPEN WORLD</title>
 
 <link href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#111;overflow:hidden}
+body{margin:0;font-family:Arial;background:#111;color:white;overflow:hidden}
 #map{position:absolute;inset:0}
-#panel{
- position:absolute;top:12px;left:12px;z-index:5;
- background:#101923eF;color:white;padding:13px;
- border-radius:12px;max-width:260px;
- border:1px solid #ffffff30;
+#top{
+ position:absolute;top:10px;left:10px;right:10px;
+ z-index:5;display:flex;justify-content:space-between;
+ pointer-events:none
 }
-#panel h3{margin:0 0 7px;color:#75d5ff}
-#panel small{color:#ddd}
-#places{
- position:absolute;bottom:22px;left:10px;right:10px;
- z-index:5;display:flex;gap:7px;overflow-x:auto;
+.panel{
+ background:#111d;border:1px solid #ffffff44;
+ padding:10px;border-radius:12px;
+ pointer-events:auto
 }
-button{
- background:#142c40ed;color:white;border:1px solid #ffffff55;
- padding:12px;border-radius:10px;font-weight:bold;
- white-space:nowrap;font-size:12px;
+#status{font-size:12px;color:#65ff9a}
+#menu{
+ position:absolute;top:75px;left:10px;z-index:5;
+ display:flex;flex-direction:column;gap:6px
 }
-#notice{
- position:absolute;bottom:85px;left:12px;z-index:5;
- color:white;background:#101923dd;padding:9px;
- border-radius:8px;font-size:12px;
+button,select{
+ background:#182b3d;color:white;border:1px solid #52718d;
+ padding:10px;border-radius:9px;font-weight:bold
+}
+button:active{background:#087bca}
+#garage{
+ position:absolute;top:75px;right:10px;z-index:5;
+ width:145px;background:#111d;padding:9px;
+ border-radius:12px
+}
+#garage select{width:100%;margin-top:7px}
+#garage button{width:100%;margin-top:7px}
+#controls{
+ position:absolute;bottom:18px;left:15px;right:15px;
+ display:flex;justify-content:space-between;
+ align-items:end;z-index:6;pointer-events:none
+}
+#joystick{
+ width:125px;height:125px;border-radius:50%;
+ background:#1119;border:2px solid #ffffff88;
+ position:relative;pointer-events:auto;touch-action:none
+}
+#stick{
+ position:absolute;width:48px;height:48px;
+ left:36px;top:36px;border-radius:50%;
+ background:#d9e8ffbb;border:2px solid white
+}
+.actions{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.action{
+ width:65px;height:65px;border-radius:50%;
+ background:#132c43dd;border:2px solid #8bcaff;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;font-size:12px
+}
+#run{background:#14532d}
+#enter{background:#8b4513}
+#hint{
+ position:absolute;bottom:155px;left:50%;
+ transform:translateX(-50%);
+ background:#111d;padding:8px 14px;border-radius:10px;
+ font-size:12px;white-space:nowrap;z-index:5
+}
+.car-marker{width:34px;height:65px}
+.car-marker svg{width:100%;height:100%;overflow:visible}
+.player-marker{width:32px;height:42px}
+@media(max-width:500px){
+ #garage{width:125px}
+ #menu button{padding:8px;font-size:11px}
 }
 </style>
 </head>
@@ -40,24 +83,58 @@ button{
 <body>
 <div id="map"></div>
 
-<div id="panel">
-<h3>🇺🇿 UZBEKISTAN LIFE 3D</h3>
-<b>TOSHKENT MARKAZI</b><br>
-<small>3D OPEN WORLD PROJECT</small>
-<p id="status">Xarita yuklanmoqda...</p>
+<div id="top">
+ <div class="panel">
+  <b>🇺🇿 UZBEKISTAN OPEN WORLD</b><br>
+  <span id="status">Xarita yuklanmoqda...</span>
+ </div>
+ <div class="panel">
+  <span id="mode">PIYODA</span><br>
+  <span id="speed">0 km/h</span>
+ </div>
 </div>
 
-<div id="notice">Xaritani barmoq bilan aylantiring va yaqinlashtiring.</div>
-
-<div id="places">
-<button onclick="go(69.2797,41.3111,16)">AMIR TEMUR</button>
-<button onclick="go(69.2697,41.3176,16)">MUSTAQILLIK</button>
-<button onclick="go(69.2470,41.3180,16)">TOSHKENT CITY</button>
-<button onclick="go(69.2480,41.2850,15)">CHILONZOR TOMON</button>
-<button onclick="go(69.2797,41.3111,13)">BUTUN MARKAZ</button>
+<div id="menu">
+ <button onclick="go(69.2797,41.3111,16)">AMIR TEMUR</button>
+ <button onclick="go(69.2401,41.2995,15)">MUSTAQILLIK</button>
+ <button onclick="go(69.2688,41.3265,16)">TOSHKENT CITY</button>
+ <button onclick="go(69.204,41.285,14)">CHILONZOR</button>
+ <button onclick="go(69.2797,41.3111,14)">BUTUN MARKAZ</button>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<div id="garage">
+ <b>🚘 AVTOSALON</b>
+ <select id="carChoice">
+  <option>Cobalt</option>
+  <option>Gentra</option>
+  <option>Nexia 3</option>
+  <option>Damas</option>
+  <option>Spark</option>
+  <option>Lacetti</option>
+  <option>Matiz</option>
+  <option>Onix</option>
+  <option>Tracker</option>
+  <option>Malibu</option>
+  <option>Equinox</option>
+  <option>Captiva</option>
+  <option>Monza</option>
+  <option>Labo</option>
+ </select>
+ <button onclick="spawnCar()">MASHINA YARATISH</button>
+ <button onclick="enterCar()">🚗 O'TIRISH (E)</button>
+</div>
+
+<div id="hint">WASD — yurish | SHIFT — yugurish | E — mashinaga o'tirish</div>
+
+<div id="controls">
+ <div id="joystick">
+  <div id="stick"></div>
+ </div>
+ <div class="actions">
+  <button class="action" id="run">YUGURISH</button>
+  <button class="action" id="enter">🚗<br>E</button>
+ </div>
+</div>
 
 <script>
 const map = new maplibregl.Map({
@@ -75,25 +152,303 @@ map.addControl(new maplibregl.NavigationControl(),'top-right');
 map.addControl(new maplibregl.ScaleControl(),'bottom-right');
 map.addControl(new maplibregl.FullscreenControl(),'top-right');
 
+function go(lon,lat,zoom){
+ map.flyTo({
+  center:[lon,lat],zoom:zoom,
+  pitch:60,bearing:-20,duration:2000
+ });
+}
+
+let playerPos={lng:69.2797,lat:41.3111};
+let cars=[];
+let currentCar=null;
+let keys={};
+let running=false;
+let joyX=0,joyY=0;
+let lastTime=0;
+let speedNow=0;
+
+function makePlayer(){
+ const el=document.createElement('div');
+ el.className='player-marker';
+ el.innerHTML=`
+ <svg viewBox="0 0 40 50">
+ <circle cx="20" cy="10" r="8" fill="#ffcc88" stroke="#222" stroke-width="2"/>
+ <path d="M10 22 Q20 16 30 22 L33 43 L7 43Z" fill="#1675dd" stroke="#111" stroke-width="2"/>
+ <path d="M12 43 L10 50 M28 43 L30 50" stroke="#222" stroke-width="5"/>
+ </svg>`;
+ return el;
+}
+
+const playerMarker=new maplibregl.Marker({
+ element:makePlayer(),anchor:'center'
+}).setLngLat(playerPos).addTo(map);
+
+function carSVG(color){
+ return `
+ <svg viewBox="0 0 80 150">
+ <rect x="7" y="12" width="66" height="126" rx="20"
+ fill="#111" stroke="#444" stroke-width="2"/>
+ <rect x="12" y="5" width="56" height="140" rx="19"
+ fill="${color}" stroke="#ddd" stroke-width="2"/>
+ <path d="M17 37 Q40 23 63 37 L61 65 L19 65Z"
+ fill="#263e50" stroke="#aab" stroke-width="2"/>
+ <path d="M19 83 L61 83 L63 112 Q40 126 17 112Z"
+ fill="#263e50" stroke="#aab" stroke-width="2"/>
+ <rect x="13" y="12" width="54" height="8" rx="3" fill="#fff5a0"/>
+ <rect x="13" y="130" width="54" height="7" rx="3" fill="#f33"/>
+ <rect x="1" y="32" width="8" height="25" rx="3" fill="#111"/>
+ <rect x="71" y="32" width="8" height="25" rx="3" fill="#111"/>
+ <rect x="1" y="98" width="8" height="25" rx="3" fill="#111"/>
+ <rect x="71" y="98" width="8" height="25" rx="3" fill="#111"/>
+ </svg>`;
+}
+
+const colors=['#d71920','#eeeeee','#151515','#1764aa',
+'#d5bd35','#168342','#777777','#a42c8d'];
+
+function createCar(type,position){
+ const el=document.createElement('div');
+ el.className='car-marker';
+ const color=colors[cars.length%colors.length];
+ el.innerHTML=carSVG(color);
+
+ const marker=new maplibregl.Marker({
+  element:el,anchor:'center'
+ }).setLngLat(position).addTo(map);
+
+ const car={
+  type,position:{...position},marker,
+  element:el,rotation:0,color
+ };
+ cars.push(car);
+ return car;
+}
+
+function spawnCar(){
+ const type=document.getElementById('carChoice').value;
+ const p={
+  lng:playerPos.lng+(Math.random()-.5)*.0008,
+  lat:playerPos.lat+(Math.random()-.5)*.0008
+ };
+ createCar(type,p);
+ document.getElementById('status').innerText=
+ type+' yaratildi!';
+}
+
+const initialCars=[
+ ['Cobalt',69.2804,41.3113],
+ ['Gentra',69.2810,41.3115],
+ ['Nexia 3',69.2787,41.3108],
+ ['Damas',69.2790,41.3120],
+ ['Spark',69.2800,41.3122],
+ ['Lacetti',69.2815,41.3104],
+ ['Matiz',69.2779,41.3114],
+ ['Onix',69.2780,41.3100],
+ ['Tracker',69.2820,41.3110],
+ ['Malibu',69.2825,41.3120],
+ ['Equinox',69.2775,41.3125],
+ ['Captiva',69.2795,41.3095],
+ ['Monza',69.2805,41.3095],
+ ['Labo',69.2785,41.3130]
+];
+
+function distance(a,b){
+ const dx=(a.lng-b.lng)*85000;
+ const dy=(a.lat-b.lat)*111000;
+ return Math.sqrt(dx*dx+dy*dy);
+}
+
+function nearestCar(){
+ let nearest=null;
+ let min=Infinity;
+ for(const car of cars){
+  const d=distance(playerPos,car.position);
+  if(d<min){min=d;nearest=car;}
+ }
+ return min<35?nearest:null;
+}
+
+function enterCar(){
+ if(currentCar){
+  playerPos={
+   lng:currentCar.position.lng+0.00015,
+   lat:currentCar.position.lat
+  };
+  currentCar=null;
+  playerMarker.setLngLat(playerPos);
+  playerMarker.getElement().style.display='block';
+  document.getElementById('mode').innerText='PIYODA';
+  document.getElementById('status').innerText='Mashinadan tushdingiz';
+  return;
+ }
+
+ const car=nearestCar();
+ if(!car){
+  document.getElementById('status').innerText=
+  'Mashina yoniga yaqinlashing!';
+  return;
+ }
+
+ currentCar=car;
+ playerMarker.getElement().style.display='none';
+ document.getElementById('mode').innerText=car.type.toUpperCase();
+ document.getElementById('status').innerText=
+ car.type+' boshqarilmoqda';
+}
+
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ keys[k]=true;
+ if(k==='e')enterCar();
+ if(k==='shift')running=true;
+});
+
+document.addEventListener('keyup',e=>{
+ keys[e.key.toLowerCase()]=false;
+ if(e.key==='Shift')running=false;
+});
+
+document.getElementById('run').addEventListener('pointerdown',()=>{
+ running=true;
+});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>{
+ document.getElementById('run').addEventListener(ev,()=>{
+  running=false;
+ });
+});
+
+document.getElementById('enter').addEventListener('click',enterCar);
+
+const joy=document.getElementById('joystick');
+const stick=document.getElementById('stick');
+let joyActive=false;
+
+joy.addEventListener('pointerdown',e=>{
+ joyActive=true;
+ joy.setPointerCapture(e.pointerId);
+ updateJoy(e);
+});
+joy.addEventListener('pointermove',e=>{
+ if(joyActive)updateJoy(e);
+});
+function releaseJoy(){
+ joyActive=false;
+ joyX=0;joyY=0;
+ stick.style.left='36px';
+ stick.style.top='36px';
+}
+joy.addEventListener('pointerup',releaseJoy);
+joy.addEventListener('pointercancel',releaseJoy);
+
+function updateJoy(e){
+ const r=joy.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const max=38;
+ const d=Math.sqrt(x*x+y*y);
+ if(d>max){x=x/d*max;y=y/d*max;}
+ joyX=x/max;
+ joyY=y/max;
+ stick.style.left=(36+x)+'px';
+ stick.style.top=(36+y)+'px';
+}
+
+function gameLoop(time){
+ const dt=Math.min((time-lastTime)/16.67,2)||1;
+ lastTime=time;
+
+ let x=0,y=0;
+ if(keys['w']||keys['arrowup'])y-=1;
+ if(keys['s']||keys['arrowdown'])y+=1;
+ if(keys['a']||keys['arrowleft'])x-=1;
+ if(keys['d']||keys['arrowright'])x+=1;
+
+ x+=joyX;
+ y+=joyY;
+
+ const len=Math.sqrt(x*x+y*y);
+ if(len>1){x/=len;y/=len;}
+
+ if(len>.05){
+  let speed=currentCar?0.00012:0.000025;
+  if(running&&!currentCar)speed*=2;
+  speedNow=currentCar?45:running?12:5;
+
+  const dx=x*speed*dt;
+  const dy=y*speed*dt;
+
+  if(currentCar){
+   currentCar.position.lng+=dx;
+   currentCar.position.lat-=dy;
+   currentCar.marker.setLngLat(currentCar.position);
+  }else{
+   playerPos.lng+=dx;
+   playerPos.lat-=dy;
+   playerMarker.setLngLat(playerPos);
+  }
+
+  map.easeTo({
+   center:currentCar?currentCar.position:playerPos,
+   duration:80
+  });
+ }else{
+  speedNow=0;
+ }
+
+ document.getElementById('speed').innerText=
+ Math.round(speedNow)+' km/h';
+
+ requestAnimationFrame(gameLoop);
+}
+
 map.on('load',()=>{
  document.getElementById('status').innerText=
  'Toshkent 3D xaritasi yuklandi!';
+
+ // 3D BINOLAR
+ const layers=map.getStyle().layers;
+ let labelLayerId;
+ for(const layer of layers){
+  if(layer.type==='symbol'){
+   labelLayerId=layer.id;
+   break;
+  }
+ }
+
+ if(map.getSource('openmaptiles')){
+  map.addLayer({
+   id:'3d-buildings',
+   source:'openmaptiles',
+   'source-layer':'building',
+   type:'fill-extrusion',
+   minzoom:14,
+   filter:['!=',['get','hide_3d'],'true'],
+   paint:{
+    'fill-extrusion-color':'#a9a9a9',
+    'fill-extrusion-height':[
+     'interpolate',['linear'],['zoom'],
+     14,0,
+     15,['coalesce',['get','render_height'],['get','height'],10]
+    ],
+    'fill-extrusion-base':[
+     'coalesce',['get','render_min_height'],0
+    ],
+    'fill-extrusion-opacity':0.85
+   }
+  },labelLayerId);
+ }
+
+ initialCars.forEach(c=>createCar(c[0],{
+  lng:c[1],lat:c[2]
+ }));
+ requestAnimationFrame(gameLoop);
 });
 
-map.on('error',(e)=>{
+map.on('error',()=>{
  document.getElementById('status').innerText=
- 'Xarita yuklanishida xatolik. Internetni tekshiring.';
+ 'Xarita xatosi: internetni tekshiring';
 });
-
-function go(lon,lat,zoom){
- map.flyTo({
- center:[lon,lat],
- zoom:zoom,
- pitch:60,
- bearing:-20,
- duration:2500
- });
-}
 </script>
 </body>
 </html>
