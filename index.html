@@ -3,152 +3,97 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UZBEKISTAN LIFE 3D</title>
+
+<link href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css" rel="stylesheet"/>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
-#info{position:absolute;top:12px;left:12px;color:white;background:#111b;padding:12px;border-radius:10px;z-index:2}
-#controls{position:absolute;bottom:25px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:3}
-.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
-button{border:0;border-radius:12px;background:#111b;color:white;font-size:22px;width:48px;height:48px;touch-action:none}
-#right{display:flex;align-items:end;gap:8px}
-#right button{width:65px;height:65px;font-size:13px}
+body{margin:0;font-family:Arial;background:#111;overflow:hidden}
+#map{position:absolute;inset:0}
+#panel{
+ position:absolute;top:12px;left:12px;z-index:5;
+ background:#101923eF;color:white;padding:13px;
+ border-radius:12px;max-width:260px;
+ border:1px solid #ffffff30;
+}
+#panel h3{margin:0 0 7px;color:#75d5ff}
+#panel small{color:#ddd}
+#places{
+ position:absolute;bottom:22px;left:10px;right:10px;
+ z-index:5;display:flex;gap:7px;overflow-x:auto;
+}
+button{
+ background:#142c40ed;color:white;border:1px solid #ffffff55;
+ padding:12px;border-radius:10px;font-weight:bold;
+ white-space:nowrap;font-size:12px;
+}
+#notice{
+ position:absolute;bottom:85px;left:12px;z-index:5;
+ color:white;background:#101923dd;padding:9px;
+ border-radius:8px;font-size:12px;
+}
 </style>
 </head>
+
 <body>
-<div id="info">
-<b>🇺🇿 UZBEKISTAN LIFE 3D</b><br>
-<small>3D OPEN WORLD — TEST 1</small><br>
-<span id="status">Shaharga xush kelibsiz!</span>
+<div id="map"></div>
+
+<div id="panel">
+<h3>🇺🇿 UZBEKISTAN LIFE 3D</h3>
+<b>TOSHKENT MARKAZI</b><br>
+<small>3D OPEN WORLD PROJECT</small>
+<p id="status">Xarita yuklanmoqda...</p>
 </div>
-<div id="controls">
-<div class="pad">
-<button></button><button data-key="w">▲</button><button></button>
-<button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button>
+
+<div id="notice">Xaritani barmoq bilan aylantiring va yaqinlashtiring.</div>
+
+<div id="places">
+<button onclick="go(69.2797,41.3111,16)">AMIR TEMUR</button>
+<button onclick="go(69.2697,41.3176,16)">MUSTAQILLIK</button>
+<button onclick="go(69.2470,41.3180,16)">TOSHKENT CITY</button>
+<button onclick="go(69.2480,41.2850,15)">CHILONZOR TOMON</button>
+<button onclick="go(69.2797,41.3111,13)">BUTUN MARKAZ</button>
 </div>
-<div id="right">
-<button data-key="shift">YUGURISH</button>
-</div>
-</div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 60, 220);
+<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 
-const camera = new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,500);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x667755,2));
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(30,60,20);
-scene.add(sun);
-
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(500,500),
- new THREE.MeshStandardMaterial({color:0x669955})
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.1;
-scene.add(ground);
-
-function cube(x,y,z,w,h,d,color){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color})
- );
- m.position.set(x,y,z);
- scene.add(m);
- return m;
-}
-
-// Katta asfalt yo'l
-cube(0,0.01,0,18,0.1,300,0x333333);
-for(let z=-140;z<150;z+=12){
- cube(0,0.08,z,0.25,0.03,5,0xffffff);
-}
-
-// Binolar
-for(let x of [-30,-48,30,48]){
- for(let z=-130;z<140;z+=28){
-  let h=12+Math.random()*22;
-  let colors=[0xd9c7a6,0xc5b6a0,0xe5d6bd,0xb6b8bc];
-  cube(x,h/2,z,15,h,18,colors[Math.floor(Math.random()*4)]);
- }
-}
-
-// Daraxtlar
-for(let x of [-13,13]){
- for(let z=-130;z<140;z+=15){
-  cube(x,2,z,0.8,4,0.8,0x76502b);
-  const tree=new THREE.Mesh(
-   new THREE.SphereGeometry(2.5,8,8),
-   new THREE.MeshStandardMaterial({color:0x187c32})
-  );
-  tree.position.set(x,5,z);
-  scene.add(tree);
- }
-}
-
-// O'yinchi
-const player=new THREE.Group();
-const body=cube(0,1.1,0,0.8,1.4,0.5,0x2255cc);
-body.position.y=1.1;
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(0.35,12,12),
- new THREE.MeshStandardMaterial({color:0xe6b98b})
-);
-head.position.y=2.05;
-player.add(body,head);
-player.position.set(0,0,10);
-scene.add(player);
-
-const keys={};
-addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
-document.querySelectorAll('[data-key]').forEach(btn=>{
- const k=btn.dataset.key;
- btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
- btn.addEventListener('pointerup',()=>keys[k]=false);
- btn.addEventListener('pointerleave',()=>keys[k]=false);
- btn.addEventListener('pointercancel',()=>keys[k]=false);
+<script>
+const map = new maplibregl.Map({
+ container:'map',
+ style:'https://tiles.openfreemap.org/styles/liberty',
+ center:[69.2797,41.3111],
+ zoom:15,
+ pitch:60,
+ bearing:-20,
+ maxPitch:80,
+ antialias:true
 });
 
-camera.position.set(0,6,18);
-let clock=new THREE.Clock();
+map.addControl(new maplibregl.NavigationControl(),'top-right');
+map.addControl(new maplibregl.ScaleControl(),'bottom-right');
+map.addControl(new maplibregl.FullscreenControl(),'top-right');
 
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),0.05);
- const speed=keys.shift?12:6;
- if(keys.w||keys.arrowup)player.position.z-=speed*dt;
- if(keys.s||keys.arrowdown)player.position.z+=speed*dt;
- if(keys.a||keys.arrowleft)player.position.x-=speed*dt;
- if(keys.d||keys.arrowright)player.position.x+=speed*dt;
-
- player.position.x=THREE.MathUtils.clamp(player.position.x,-9,9);
- player.position.z=THREE.MathUtils.clamp(player.position.z,-145,145);
-
- camera.position.x=player.position.x;
- camera.position.z=player.position.z+10;
- camera.position.y=6;
- camera.lookAt(player.position.x,1,player.position.z);
-
- renderer.render(scene,camera);
-}
-animate();
-
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+map.on('load',()=>{
+ document.getElementById('status').innerText=
+ 'Toshkent 3D xaritasi yuklandi!';
 });
+
+map.on('error',(e)=>{
+ document.getElementById('status').innerText=
+ 'Xarita yuklanishida xatolik. Internetni tekshiring.';
+});
+
+function go(lon,lat,zoom){
+ map.flyTo({
+ center:[lon,lat],
+ zoom:zoom,
+ pitch:60,
+ bearing:-20,
+ duration:2500
+ });
+}
 </script>
 </body>
 </html>
